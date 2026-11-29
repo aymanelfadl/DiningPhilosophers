@@ -7,6 +7,7 @@ public class Fork {
     public  Fork(int id)
     {
         this.id = id;
+        this.isAvailable = true;
     }
 
     public int getId() {

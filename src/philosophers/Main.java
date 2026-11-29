@@ -13,13 +13,16 @@ public class Main {
         if (len >= 4 && len <= 5) {
             int nPhilo = Integer.parseInt(args[0]);
 
-            Sumilate sumilation = new Sumilate(
+            SimulationContext configContext = new SimulationContext(
                     Long.parseLong(args[1]),
                     Long.parseLong(args[2]),
                     Long.parseLong(args[3]),
-                    len == 5 ? Integer.parseInt(args[5]) : -1);
+                    len == 5 ? Integer.parseInt(args[4]) : -1);
 
-            sumilation.init(nPhilo);
+            Sumilate  sumilate = new  Sumilate(configContext);
+            sumilate.init(nPhilo);
+            sumilate.start();
+
         } else {
             System.out.println("Err: wrong args");
         }
