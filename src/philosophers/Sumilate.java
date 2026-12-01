@@ -48,12 +48,12 @@ public class Sumilate {
 
     public void start() {
         for (Philosophoers ph : this.philosophoers) {
-            try {
+            // try {
                 ph.start();
-                Thread.sleep(1L);
-            } catch (InterruptedException e) {
-                System.err.println(e.getMessage());
-            }
+                // Thread.sleep(1L);
+            // } catch (InterruptedException e) {
+                // System.err.println(e.getMessage());
+            // }
         }
     }
 }

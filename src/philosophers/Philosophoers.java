@@ -15,17 +15,26 @@ public class Philosophoers extends Thread {
     private Fork leftFork;
     private Fork rightFork;
 
+    // jarida rasmiya 
+    private Logger logger;
+
+    // how to check if someone is dead ?? 
+    private long lastMeal;
+
     public Philosophoers(int id, Fork lf, Fork rf, SimulationContext simulationContext) {
         this.phId = id;
         this.leftFork = lf;
         this.rightFork = rf;
         this.isDead = false;
         this.simulationContext = simulationContext;
+        this.logger = new Logger();
+        this.lastMeal = System.currentTimeMillis();
     }
 
     public void sleeping(long time) {
         try {
-            System.out.println(time + " " + this.phId + " is sleeping");
+
+            logger.displayInfo(phId, "is sleeping");
             // faking the sleep hhh
             Thread.sleep(time);
         } catch (InterruptedException e) {
@@ -35,7 +44,8 @@ public class Philosophoers extends Thread {
 
     public void thinking(long time) {
         try {
-            System.out.println(time + " " + this.phId + " is thinking");
+            logger.displayInfo(phId, "is thinking");
+
             Thread.sleep(time);
         } catch (InterruptedException e) {
             System.err.println(e.getMessage());
@@ -46,10 +56,13 @@ public class Philosophoers extends Thread {
         try {
             leftFork.setIsAvailable(false);
             rightFork.setIsAvailable(false);
-            System.out.println(time + " " + this.phId + " has taken a fork");
-            System.out.println(time + " " + this.phId + " has taken a fork");
-            System.out.println(time + " " + this.phId + " is eating");
+
+            logger.displayInfo(phId, "has taken a fork");
+            logger.displayInfo(phId, "has taken a fork");
+            logger.displayInfo(phId, "is eating");
+
             Thread.sleep(time);
+            this.lastMeal = System.currentTimeMillis();
             leftFork.setIsAvailable(true);
             rightFork.setIsAvailable(true);
         } catch (InterruptedException e) {
@@ -57,12 +70,28 @@ public class Philosophoers extends Thread {
         }
     }
 
+    // philosophers routine
     @Override
-    public void run() {
-        if (leftFork.getIsAvailable() && rightFork.getIsAvailable())
-            this.eating(this.simulationContext.getTimeToEat());
-        this.thinking(this.simulationContext.getTimeToThink());
-        this.sleeping(this.simulationContext.getTimeToSleep());
+    public void run()
+    {
+        while (!this.isDead)
+        {
+
+            if ((System.currentTimeMillis() - this.lastMeal) > this.simulationContext.getTimeToDie())
+            {
+                logger.displayInfo(phId, "is dead !");
+                this.isDead = true;
+                continue;
+            }
+            
+            if (leftFork.getIsAvailable() && rightFork.getIsAvailable())
+            {
+                this.eating(this.simulationContext.getTimeToEat());
+            }
+            
+            this.thinking(this.simulationContext.getTimeToThink());
+            this.sleeping(this.simulationContext.getTimeToSleep());
+        }
     }
 
     public int getPhId() {
