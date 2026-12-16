@@ -1,4 +1,4 @@
-package src.dekker;
+package dekker;
 
 class Task {
     static int turn = 0;

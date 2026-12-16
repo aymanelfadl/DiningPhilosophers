@@ -1,25 +1,25 @@
-package src.philosophers;
+package philosophers;
+
+import java.util.concurrent.locks.ReentrantLock;
 
 public class Fork {
-    private int id;
-    private  boolean isAvailable;
+    private final int id;
+    private final ReentrantLock lock = new ReentrantLock();
 
     public  Fork(int id)
     {
         this.id = id;
-        this.isAvailable = true;
     }
 
     public int getId() {
         return  this.id;
     }
 
-    public void setIsAvailable(boolean isAvailable)
-    {
-        this.isAvailable = isAvailable;
+    public void acquire() {
+        lock.lock();
     }
-    public boolean getIsAvailable()
-    {
-        return this.isAvailable;
+
+    public void release() {
+        lock.unlock();
     }
 }

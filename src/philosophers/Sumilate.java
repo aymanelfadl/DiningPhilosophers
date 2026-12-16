@@ -1,4 +1,4 @@
-package src.philosophers;
+package philosophers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,12 +48,7 @@ public class Sumilate {
 
     public void start() {
         for (Philosophoers ph : this.philosophoers) {
-            // try {
                 ph.start();
-                // Thread.sleep(1L);
-            // } catch (InterruptedException e) {
-                // System.err.println(e.getMessage());
-            // }
         }
     }
 }

@@ -1,4 +1,4 @@
-package src.philosophers;
+package philosophers;
 
 public class Main {
     /*
@@ -19,7 +19,7 @@ public class Main {
                     Long.parseLong(args[3]),
                     len == 5 ? Integer.parseInt(args[4]) : -1);
 
-            Sumilate  sumilate = new  Sumilate(configContext);
+            Sumilate  sumilate = new Sumilate(configContext);
             sumilate.init(nPhilo);
             sumilate.start();
 

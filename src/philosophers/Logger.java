@@ -1,4 +1,4 @@
-package src.philosophers;
+package philosophers;
 
 public class Logger {
 

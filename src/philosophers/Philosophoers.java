@@ -1,4 +1,4 @@
-package src.philosophers;
+package philosophers;
 
 public class Philosophoers extends Thread {
 
@@ -53,21 +53,46 @@ public class Philosophoers extends Thread {
     }
 
     public void eating(long time) {
+        Fork first = leftFork.getId() < rightFork.getId() ? leftFork : rightFork;
+        Fork second = first == leftFork ? rightFork : leftFork;
+
         try {
-            leftFork.setIsAvailable(false);
-            rightFork.setIsAvailable(false);
+            first.acquire();
+            try {
+                logger.displayInfo(phId, "has taken a fork");
+                if (first == second) {
+                    long elapsed = System.currentTimeMillis() - lastMeal;
+                    Thread.sleep(Math.max(0, simulationContext.getTimeToDie() - elapsed));
+                    checkDeath();
+                    return;
+                }
 
-            logger.displayInfo(phId, "has taken a fork");
-            logger.displayInfo(phId, "has taken a fork");
-            logger.displayInfo(phId, "is eating");
-
-            Thread.sleep(time);
-            this.lastMeal = System.currentTimeMillis();
-            leftFork.setIsAvailable(true);
-            rightFork.setIsAvailable(true);
+                second.acquire();
+                try {
+                    if (checkDeath()) {
+                        return;
+                    }
+                    logger.displayInfo(phId, "has taken a fork");
+                    logger.displayInfo(phId, "is eating");
+                    Thread.sleep(time);
+                    this.lastMeal = System.currentTimeMillis();
+                } finally {
+                    second.release();
+                }
+            } finally {
+                first.release();
+            }
         } catch (InterruptedException e) {
             System.err.println(e.getMessage());
         }
+    }
+
+    private boolean checkDeath() {
+        if (!isDead && System.currentTimeMillis() - lastMeal >= simulationContext.getTimeToDie()) {
+            logger.displayInfo(phId, "is dead !");
+            isDead = true;
+        }
+        return isDead;
     }
 
     // philosophers routine
@@ -77,16 +102,13 @@ public class Philosophoers extends Thread {
         while (!this.isDead)
         {
 
-            if ((System.currentTimeMillis() - this.lastMeal) > this.simulationContext.getTimeToDie())
-            {
-                logger.displayInfo(phId, "is dead !");
-                this.isDead = true;
-                continue;
+            if (checkDeath()) {
+                break;
             }
-            
-            if (leftFork.getIsAvailable() && rightFork.getIsAvailable())
-            {
-                this.eating(this.simulationContext.getTimeToEat());
+
+            this.eating(this.simulationContext.getTimeToEat());
+            if (isDead) {
+                break;
             }
             
             this.thinking(this.simulationContext.getTimeToThink());
