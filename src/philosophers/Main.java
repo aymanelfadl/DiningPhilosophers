@@ -8,7 +8,7 @@ public class Main {
      * - args[3] -> time to sleep (ms)
      * - args[4] -> min meals they need to eat (optional)
      */
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         int len = args.length;
         if (len >= 4 && len <= 5) {
             int nPhilo = Integer.parseInt(args[0]);

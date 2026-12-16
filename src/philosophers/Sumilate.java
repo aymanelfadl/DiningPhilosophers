@@ -46,9 +46,52 @@ public class Sumilate {
         }
     }
 
-    public void start() {
+    private Philosophoers findExpiredPhilosopher() {
+        long now = System.currentTimeMillis();
+        for (Philosophoers philosopher : this.philosophoers) {
+            if (now - philosopher.getLastMeal() >= this.simulationContext.getTimeToDie()) {
+                return philosopher;
+            }
+        }
+        return null;
+    }
+
+    public void start() throws InterruptedException {
         for (Philosophoers ph : this.philosophoers) {
                 ph.start();
         }
+        this.monitorDeadlines();
+        for (Philosophoers ph : this.philosophoers) {
+            ph.join();
+        }
+    }
+
+    private void monitorDeadlines() throws InterruptedException {
+        while (!this.philosophoers.isEmpty() && !this.simulationContext.isStopped()) {
+            if (this.allPhilosophersHaveEnoughMeals()) {
+                this.simulationContext.stop();
+                return;
+            }
+            Philosophoers expired = this.findExpiredPhilosopher();
+            if (expired != null) {
+                expired.setDied();
+                return;
+            }
+
+            Thread.sleep(1);
+        }
+    }
+
+    private boolean allPhilosophersHaveEnoughMeals() {
+        int minMeals = this.simulationContext.getMinMeals();
+        if (minMeals < 0) {
+            return false;
+        }
+        for (Philosophoers philosopher : this.philosophoers) {
+            if (philosopher.getCompletedMeals() < minMeals) {
+                return false;
+            }
+        }
+        return true;
     }
 }

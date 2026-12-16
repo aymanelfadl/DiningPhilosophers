@@ -6,7 +6,7 @@ public class Philosophoers extends Thread {
     // each philo has and id
     private int phId;
     // flag to check if someone died
-    private boolean isDead;
+    private volatile boolean isDead;
     /*
      * each philo has two forks
      * - each one is shared between him and his friends
@@ -18,8 +18,10 @@ public class Philosophoers extends Thread {
     // jarida rasmiya 
     private Logger logger;
 
-    // how to check if someone is dead ?? 
-    private long lastMeal;
+    // how to check if someone is dead ??
+    // volatile guarantees visibility
+    private volatile long lastMeal;
+    private volatile int completedMeals;
 
     public Philosophoers(int id, Fork lf, Fork rf, SimulationContext simulationContext) {
         this.phId = id;
@@ -34,7 +36,7 @@ public class Philosophoers extends Thread {
     public void sleeping(long time) {
         try {
 
-            logger.displayInfo(phId, "is sleeping");
+            this.logger.displayInfo(this.phId, "is sleeping");
             // faking the sleep hhh
             Thread.sleep(time);
         } catch (InterruptedException e) {
@@ -44,7 +46,7 @@ public class Philosophoers extends Thread {
 
     public void thinking(long time) {
         try {
-            logger.displayInfo(phId, "is thinking");
+            this.logger.displayInfo(this.phId, "is thinking");
 
             Thread.sleep(time);
         } catch (InterruptedException e) {
@@ -59,6 +61,9 @@ public class Philosophoers extends Thread {
         try {
             first.acquire();
             try {
+                if (this.simulationContext.isStopped()) {
+                    return;
+                }
                 logger.displayInfo(phId, "has taken a fork");
                 if (first == second) {
                     long elapsed = System.currentTimeMillis() - lastMeal;
@@ -69,13 +74,16 @@ public class Philosophoers extends Thread {
 
                 second.acquire();
                 try {
-                    if (checkDeath()) {
+                    if (this.simulationContext.isStopped() || this.checkDeath()) {
                         return;
                     }
                     logger.displayInfo(phId, "has taken a fork");
+                    this.lastMeal = System.currentTimeMillis();
                     logger.displayInfo(phId, "is eating");
                     Thread.sleep(time);
-                    this.lastMeal = System.currentTimeMillis();
+                    if (!this.simulationContext.isStopped()) {
+                        this.completedMeals++;
+                    }
                 } finally {
                     second.release();
                 }
@@ -88,30 +96,32 @@ public class Philosophoers extends Thread {
     }
 
     private boolean checkDeath() {
-        if (!isDead && System.currentTimeMillis() - lastMeal >= simulationContext.getTimeToDie()) {
-            logger.displayInfo(phId, "is dead !");
-            isDead = true;
+        if (!this.isDead && System.currentTimeMillis() - this.lastMeal >= this.simulationContext.getTimeToDie()) {
+            this.setDied();
         }
-        return isDead;
+        return this.isDead;
     }
 
     // philosophers routine
     @Override
     public void run()
     {
-        while (!this.isDead)
+        while (!this.simulationContext.isStopped())
         {
 
-            if (checkDeath()) {
+            if (this.checkDeath()) {
                 break;
             }
 
             this.eating(this.simulationContext.getTimeToEat());
-            if (isDead) {
+            if (this.simulationContext.isStopped()) {
                 break;
             }
             
             this.thinking(this.simulationContext.getTimeToThink());
+            if (this.simulationContext.isStopped()) {
+                break;
+            }
             this.sleeping(this.simulationContext.getTimeToSleep());
         }
     }
@@ -120,12 +130,23 @@ public class Philosophoers extends Thread {
         return this.phId;
     }
 
+    public long getLastMeal() {
+        return this.lastMeal;
+    }
+
+    public int getCompletedMeals() {
+        return this.completedMeals;
+    }
+
     public boolean getIsDead() {
         return this.isDead;
     }
 
-    public void setDied() {
-        this.isDead = true;
+    public synchronized void setDied() {
+        if (this.simulationContext.stop()) {
+            this.isDead = true;
+            this.logger.displayInfo(this.phId, "died");
+        }
     }
 
     public String toString() {
