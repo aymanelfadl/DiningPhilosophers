@@ -16,10 +16,14 @@ public class Fork {
     }
 
     public void acquire() {
-        lock.lock();
+        this.lock.lock();
+    }
+
+    boolean isHeld() {
+        return this.lock.isLocked();
     }
 
     public void release() {
-        lock.unlock();
+        this.lock.unlock();
     }
 }

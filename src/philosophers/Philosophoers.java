@@ -55,40 +55,31 @@ public class Philosophoers extends Thread {
     }
 
     public void eating(long time) {
-        Fork first = leftFork.getId() < rightFork.getId() ? leftFork : rightFork;
-        Fork second = first == leftFork ? rightFork : leftFork;
-
         try {
-            first.acquire();
+            if (!this.simulationContext.takeForks(this.leftFork, this.rightFork)) {
+                return;
+            }
             try {
-                if (this.simulationContext.isStopped()) {
+                if (this.simulationContext.isStopped() || this.checkDeath()) {
                     return;
                 }
-                logger.displayInfo(phId, "has taken a fork");
-                if (first == second) {
-                    long elapsed = System.currentTimeMillis() - lastMeal;
-                    Thread.sleep(Math.max(0, simulationContext.getTimeToDie() - elapsed));
-                    checkDeath();
+                this.logger.displayInfo(this.phId, "has taken a fork");
+                if (this.leftFork == this.rightFork) {
+                    long elapsed = System.currentTimeMillis() - this.lastMeal;
+                    Thread.sleep(Math.max(0, this.simulationContext.getTimeToDie() - elapsed));
+                    this.checkDeath();
                     return;
                 }
 
-                second.acquire();
-                try {
-                    if (this.simulationContext.isStopped() || this.checkDeath()) {
-                        return;
-                    }
-                    logger.displayInfo(phId, "has taken a fork");
-                    this.lastMeal = System.currentTimeMillis();
-                    logger.displayInfo(phId, "is eating");
-                    Thread.sleep(time);
-                    if (!this.simulationContext.isStopped()) {
-                        this.completedMeals++;
-                    }
-                } finally {
-                    second.release();
+                this.logger.displayInfo(this.phId, "has taken a fork");
+                this.lastMeal = System.currentTimeMillis();
+                this.logger.displayInfo(this.phId, "is eating");
+                Thread.sleep(time);
+                if (!this.simulationContext.isStopped()) {
+                    this.completedMeals++;
                 }
             } finally {
-                first.release();
+                this.simulationContext.releaseForks(this.leftFork, this.rightFork);
             }
         } catch (InterruptedException e) {
             System.err.println(e.getMessage());

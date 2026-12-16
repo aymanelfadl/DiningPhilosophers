@@ -16,6 +16,6 @@ public class Logger {
     }
 
     public long getStartTime() {
-        return startTime;
+        return this.startTime;
     }
 }
